@@ -1,0 +1,58 @@
+// LMS → Settings: full width, like every LMS screen.
+.publms-settings-app {
+
+	.components-panel__body > :not(.components-panel__body-title) {
+		margin-bottom: 16px;
+	}
+}
+
+// Help and buttons that follow a section's fields.
+.publms-settings-app__extra {
+	padding-block-start: 16px;
+	border-block-start: 1px solid #f0f0f1;
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+}
+
+.publms-status-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 2px;
+	font-size: 12px;
+	line-height: 1.6;
+	background: #dcdcde;
+
+	&--good {
+		background: #c6e1c6;
+	}
+
+	&--warning {
+		background: #f5e6ab;
+	}
+
+	&--critical {
+		background: #f1adad;
+	}
+}
+
+// Pro: Live meetings.
+.publms-meetings-panel {
+	max-inline-size: 80ch;
+
+	h3 {
+		margin-block: 20px 4px;
+	}
+
+	code {
+		word-break: break-all;
+	}
+}
+
+.publms-meetings-panel__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}

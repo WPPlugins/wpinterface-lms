@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpinterface-lms/enroll-button",
+	"version": "0.3.0",
+	"title": "Enroll card",
+	"category": "wpinterface-lms",
+	"icon": "welcome-learn-more",
+	"description": "Enroll, continue learning or view the certificate, with what the course includes.",
+	"keywords": [
+		"join",
+		"buy",
+		"start"
+	],
+	"textdomain": "wpinterface-lms",
+	"attributes": {
+		"courseId": {
+			"type": "integer",
+			"default": 0
+		},
+		"includes": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId",
+		"postType"
+	]
+}

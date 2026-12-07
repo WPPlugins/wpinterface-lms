@@ -1,0 +1,497 @@
+// The course builder.
+.publms-builder-wrap {
+	margin: 0 20px 0 0;
+}
+
+.publms-builder {
+	--publms-builder-border: #dcdcde;
+	--publms-builder-accent: #2271b1;
+	--publms-builder-bg: #fff;
+	--publms-builder-muted: #646970;
+
+	margin-top: 10px;
+	background: var(--publms-builder-bg);
+	border: 1px solid var(--publms-builder-border);
+	border-radius: 4px;
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100vh - 120px);
+
+	&__loading {
+		padding: 40px;
+	}
+
+	&__toolbar {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--publms-builder-border);
+		flex-wrap: wrap;
+	}
+
+	&__back {
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	&__title {
+		font-size: 18px;
+		margin: 0;
+		flex: 1;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__saving,
+	&__saved {
+		color: var(--publms-builder-muted);
+		font-size: 12px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	&__body {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+		flex: 1;
+
+		@media (max-width: 960px) {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	&__tree {
+		padding: 16px;
+		border-inline-end: 1px solid var(--publms-builder-border);
+	}
+
+	&__inspector {
+		padding: 16px;
+		background: #f6f7f7;
+
+		.components-panel {
+			border: 0;
+		}
+	}
+}
+
+.publms-tree {
+
+	&__sections,
+	&__items {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	&__section {
+		border: 1px solid var(--publms-builder-border);
+		border-radius: 4px;
+		margin-bottom: 12px;
+		background: #fff;
+
+		&.is-selected {
+			border-color: var(--publms-builder-accent);
+			box-shadow: 0 0 0 1px var(--publms-builder-accent);
+		}
+	}
+
+	&__section-head {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 6px 8px;
+		background: #f0f0f1;
+		border-radius: 4px 4px 0 0;
+	}
+
+	&__item {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 4px 8px 4px 24px;
+		border-top: 1px solid #f0f0f1;
+
+		&.is-selected {
+			background: #f0f6fc;
+		}
+
+		&.is-draft .publms-tree__text {
+			color: var(--publms-builder-muted);
+		}
+	}
+
+	&__handle {
+		cursor: grab;
+		border: 0;
+		background: transparent;
+		color: var(--publms-builder-muted);
+		padding: 4px;
+		font-size: 12px;
+		touch-action: none;
+
+		&:focus-visible {
+			outline: 2px solid var(--publms-builder-accent);
+			border-radius: 2px;
+		}
+	}
+
+	&__label {
+		flex: 1;
+		text-align: start;
+		border: 0;
+		background: transparent;
+		padding: 6px;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		color: inherit;
+
+		&--section {
+			font-weight: 600;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--publms-builder-accent);
+			border-radius: 2px;
+		}
+	}
+
+	&__count,
+	&__flag {
+		font-size: 11px;
+		color: var(--publms-builder-muted);
+		background: #fff;
+		border: 1px solid var(--publms-builder-border);
+		border-radius: 10px;
+		padding: 0 6px;
+	}
+
+	&__empty {
+		padding: 8px 24px;
+		color: var(--publms-builder-muted);
+		font-style: italic;
+	}
+
+	&__adds {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding: 6px 24px 10px;
+	}
+
+	&__inline-add {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		flex-wrap: wrap;
+
+		.components-base-control {
+			flex: 1;
+			min-width: 160px;
+		}
+	}
+
+	&__add-section {
+		padding: 8px 0;
+	}
+
+	&__hint {
+		color: var(--publms-builder-muted);
+		font-size: 12px;
+	}
+}
+
+.publms-inspector__sections .components-panel__body.is-opened > * + * {
+	margin-top: 12px;
+}
+
+.publms-settings-form > * + * {
+	margin-top: 12px;
+}
+
+.publms-questions {
+
+	&__list {
+		margin: 0 0 12px;
+		padding-inline-start: 20px;
+	}
+
+	&__item {
+		margin-bottom: 8px;
+		padding: 6px 8px;
+		background: #fff;
+		border: 1px solid var(--publms-builder-border, #dcdcde);
+		border-radius: 4px;
+	}
+
+	&__title {
+		display: block;
+		font-weight: 600;
+	}
+
+	&__meta {
+		color: #646970;
+		font-size: 12px;
+		margin-inline-end: 8px;
+	}
+
+	&__actions {
+		display: inline-flex;
+		gap: 4px;
+		margin-top: 4px;
+	}
+}
+
+.publms-question-form > * + * {
+	margin-top: 12px;
+}
+
+// A field's own error, next to it (demo QA A5).
+.publms-field-error {
+	margin: 4px 0 0;
+	color: #b32d2e;
+	font-size: 12px;
+}
+
+.components-text-control__input.is-invalid,
+.is-invalid .components-text-control__input,
+input.is-invalid {
+	border-color: #b32d2e;
+	box-shadow: 0 0 0 1px #b32d2e;
+}
+
+.publms-choices {
+
+	&__row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 6px;
+
+		.components-base-control {
+			flex: 1;
+		}
+
+		.components-radio-control__option label {
+			display: none;
+		}
+	}
+
+	&__radio .components-base-control__field {
+		margin: 0;
+	}
+}
+
+// Course status beside the title.
+.publms-builder__title .publms-status-badge {
+	font-size: 11px;
+	font-weight: 500;
+	padding: 2px 8px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	color: #50575e;
+
+	&--publish {
+		background: #edfaef;
+		color: #007017;
+	}
+
+	&--pending {
+		background: #fcf9e8;
+		color: #8a6100;
+	}
+
+	&--private {
+		background: #f0f6fc;
+		color: #2271b1;
+	}
+}
+
+// Lists of files and of questions in the settings panel (0.6.0).
+.publms-media-list,
+.publms-faq-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	// The same label style as the other fields (demo QA A7): fieldsets'
+	// legends otherwise keep the browser's own.
+	> legend {
+		display: block;
+		margin: 0 0 8px;
+		padding: 0;
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 1.4;
+		text-transform: uppercase;
+	}
+
+	ul {
+		display: grid;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	> p {
+		margin: 0;
+	}
+}
+
+// Spacing above a file or question list that follows another field.
+* + .publms-media-list,
+* + .publms-faq-list,
+* + div > .publms-media-list {
+	margin-top: 16px;
+}
+
+.publms-media-list__chosen {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+
+	img {
+		width: 48px;
+		height: 48px;
+		object-fit: cover;
+		border-radius: 2px;
+	}
+}
+
+.publms-faq-list__pair {
+	display: grid;
+	gap: 8px;
+	padding: 12px;
+	background: #f6f7f7;
+	border-radius: 4px;
+}
+
+// Pro: the course's instructors.
+.publms-team-panel {
+	display: grid;
+	gap: 12px;
+
+	.components-notice {
+		margin: 0;
+	}
+}
+
+.publms-team-panel__help {
+	margin: 0;
+	color: #646970;
+}
+
+.publms-team-panel__list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+	}
+
+	img {
+		flex: none;
+		border-radius: 50%;
+	}
+}
+
+.publms-team-panel__name {
+	display: grid;
+	flex: 1;
+	min-inline-size: 0;
+
+	small {
+		color: #646970;
+	}
+}
+
+.publms-team-panel__share {
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-team-panel__input {
+	inline-size: 72px;
+}
+
+.publms-team-panel__error {
+	margin: 0;
+	color: #b32d2e;
+}
+
+// Pro: AI drafts.
+.publms-ai__row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+.publms-ai__working {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+}
+
+.publms-ai__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.publms-ai__outline,
+.publms-ai__questions {
+	display: grid;
+	gap: 12px;
+	margin: 0;
+	padding-inline-start: 20px;
+
+	ul {
+		margin: 6px 0 0;
+		padding-inline-start: 0;
+		list-style: none;
+	}
+
+	.is-correct {
+		font-weight: 600;
+	}
+}
+
+.publms-ai__preview {
+	max-block-size: 360px;
+	padding: 12px;
+	overflow-y: auto;
+	background: #f6f7f7;
+	border-radius: 4px;
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+}

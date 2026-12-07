@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpinterface-lms/course-curriculum",
+  "version": "0.3.0",
+  "title": "Course curriculum",
+  "category": "wpinterface-lms",
+  "icon": "list-view",
+  "description": "The sections and lessons of a course, with free previews and the student's progress.",
+  "keywords": [
+    "lessons",
+    "syllabus",
+    "outline"
+  ],
+  "textdomain": "wpinterface-lms",
+  "attributes": {
+    "courseId": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "render": "file:./render.php",
+  "usesContext": [
+    "postId",
+    "postType"
+  ]
+}

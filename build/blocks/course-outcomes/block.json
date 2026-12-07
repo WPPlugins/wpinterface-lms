@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpinterface-lms/course-outcomes",
+  "version": "0.3.0",
+  "title": "Course outcomes",
+  "category": "wpinterface-lms",
+  "icon": "yes-alt",
+  "description": "What students will learn, what they need first, and who the course is for.",
+  "keywords": [
+    "learn",
+    "requirements",
+    "audience"
+  ],
+  "textdomain": "wpinterface-lms",
+  "attributes": {
+    "courseId": {
+      "type": "integer",
+      "default": 0
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "render": "file:./render.php",
+  "usesContext": [
+    "postId",
+    "postType"
+  ]
+}

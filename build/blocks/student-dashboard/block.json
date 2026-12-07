@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpinterface-lms/student-dashboard",
+  "version": "0.3.0",
+  "title": "Student dashboard",
+  "category": "wpinterface-lms",
+  "icon": "id",
+  "description": "A student's courses in progress, completed courses and certificates.",
+  "keywords": [
+    "account",
+    "my courses",
+    "profile"
+  ],
+  "textdomain": "wpinterface-lms",
+  "attributes": {},
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "render": "file:./render.php"
+}

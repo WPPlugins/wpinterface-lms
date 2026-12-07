@@ -1,0 +1,41 @@
+{
+	"name": "wpinterface-lms",
+	"version": "1.0.2",
+	"private": true,
+	"description": "A learning management system for WordPress: course builder, lessons, quizzes, enrollment, progress and certificates.",
+	"license": "GPL-2.0-or-later",
+	"engines": {
+		"node": "^20.19.0 || >=22.13.0",
+		"npm": ">=10"
+	},
+	"scripts": {
+		"build": "wp-scripts build --experimental-modules --webpack-src-dir=assets/src --output-path=build",
+		"start": "wp-scripts start --experimental-modules --webpack-src-dir=assets/src --output-path=build",
+		"lint": "npm run lint:js && npm run lint:css",
+		"lint:js": "wp-scripts lint-js",
+		"lint:css": "wp-scripts lint-style \"assets/src/**/*.scss\"",
+		"format": "wp-scripts format assets/src webpack.config.js \"*.json\"",
+		"i18n:pot": "wp i18n make-pot . languages/wpinterface-lms.pot --slug=wpinterface-lms --domain=wpinterface-lms --exclude=node_modules,vendor,build,dist,dev,tests,docs,.cache",
+		"release:pro": "bash bin/build-release.sh pro",
+		"release:lite": "bash bin/build-release.sh lite",
+		"env:start": "wp-env start",
+		"env:stop": "wp-env stop",
+		"plugin-check": "bash bin/plugin-check.sh",
+		"test:js": "NODE_OPTIONS=--max-old-space-size=4096 wp-scripts test-unit-js --config tests/js/jest.config.js",
+		"test:e2e": "wp-scripts test-playwright --config tests/e2e/playwright.config.js",
+		"prebuild": "node -e \"require('fs').rmSync('build',{recursive:true,force:true})\""
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.13.0",
+		"@wordpress/api-fetch": "^7.57.0",
+		"@wordpress/e2e-test-utils-playwright": "^2.1.0",
+		"@wordpress/env": "^11.17.0",
+		"@wordpress/scripts": "^35.0.0"
+	},
+	"dependencies": {
+		"@dnd-kit/core": "^6.3.1",
+		"@dnd-kit/sortable": "^10.0.0",
+		"@dnd-kit/utilities": "^3.2.2",
+		"@wordpress/dataviews": "^21.0.0"
+	}
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpinterface-lms/course-reviews",
+  "version": "0.3.0",
+  "title": "Course reviews",
+  "category": "wpinterface-lms",
+  "icon": "star-filled",
+  "description": "Ratings and reviews of a course, with the review form for its students.",
+  "keywords": [
+    "rating",
+    "testimonials"
+  ],
+  "textdomain": "wpinterface-lms",
+  "attributes": {
+    "courseId": {
+      "type": "integer",
+      "default": 0
+    },
+    "perPage": {
+      "type": "integer",
+      "default": 10
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "render": "file:./render.php",
+  "usesContext": [
+    "postId",
+    "postType"
+  ]
+}

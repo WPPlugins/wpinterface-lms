@@ -1,0 +1,20 @@
+// LMS → Courses. DataViews' styles are bundled here, not imported
+// from JavaScript, so the dependency extraction plugin never
+// mistakes the stylesheet for a script handle.
+@use "@wordpress/dataviews/build-style/style";
+
+.publms-courses-app {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	margin-top: 12px;
+
+	.dataviews-wrapper {
+		min-height: 400px;
+	}
+
+	> .description {
+		padding: 8px 16px;
+		margin: 0;
+	}
+}

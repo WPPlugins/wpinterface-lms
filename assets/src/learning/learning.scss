@@ -1,0 +1,1265 @@
+// The learning area (docs/design/learning-area.md). A page of its own:
+// its own light and dark themes, the theme's fonts for lesson content,
+// the system UI stack for the chrome. Logical properties throughout so
+// right-to-left languages mirror.
+
+@use "../frontend/shared";
+
+.publms-learn-body {
+	margin: 0;
+	background: var(--publms-learn-bg);
+}
+
+.publms-learn {
+	--publms-learn-bg: #f3f5f7;
+	--publms-learn-surface: #fff;
+	--publms-learn-ink: #18212b;
+	--publms-learn-muted: #5a6672;
+	--publms-learn-line: #d9dfe5;
+	--publms-learn-accent: var(--wp--preset--color--primary, #0e6e6b);
+	--publms-learn-on-accent: #fff;
+	--publms-learn-danger: #b42318;
+	--publms-learn-ok: #1f7a4d;
+	--publms-learn-outline-size: clamp(18rem, 22vw, 24rem);
+	--publms-learn-gutter: clamp(1rem, 3vw, 3.5rem);
+	--publms-learn-bar: 3.5rem;
+	--publms-learn-chrome: system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+
+	min-block-size: 100vh;
+	background: var(--publms-learn-bg);
+	color: var(--publms-learn-ink);
+	font-family: var(--publms-learn-chrome);
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	a {
+		color: inherit;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--publms-learn-accent);
+		outline-offset: 2px;
+	}
+}
+
+@mixin dark-tokens {
+	--publms-learn-bg: #13181d;
+	--publms-learn-surface: #1b2229;
+	--publms-learn-ink: #e5eaef;
+	--publms-learn-muted: #9aa6b2;
+	--publms-learn-line: #2c3640;
+	--publms-learn-accent: #4fc1b9;
+	--publms-learn-on-accent: #0b1f1e;
+	--publms-learn-danger: #ff8a80;
+	--publms-learn-ok: #6fd3a0;
+}
+
+@media (prefers-color-scheme: dark) {
+
+	html:not([data-publms-theme="light"]) .publms-learn {
+
+		@include dark-tokens;
+	}
+
+	html:not([data-publms-theme="light"]) .publms-learn-body {
+		background: #13181d;
+	}
+}
+
+html[data-publms-theme="dark"] {
+
+	.publms-learn {
+
+		@include dark-tokens;
+	}
+
+	.publms-learn-body {
+		background: #13181d;
+	}
+}
+
+.publms-skip {
+	position: absolute;
+	inset-inline-start: 1rem;
+	inset-block-start: -10rem;
+	z-index: 100;
+	padding: 0.5rem 1rem;
+	background: var(--publms-learn-surface);
+	color: var(--publms-learn-ink);
+
+	&:focus {
+		inset-block-start: 0.5rem;
+	}
+}
+
+// The bar.
+.publms-learn__bar {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 20;
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	min-block-size: var(--publms-learn-bar);
+	padding-inline: 0.75rem;
+	background: var(--publms-learn-surface);
+	border-block-end: 1px solid var(--publms-learn-line);
+
+	.admin-bar & {
+		inset-block-start: var(--wp-admin--admin-bar--height, 32px);
+	}
+}
+
+.publms-learn__course {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	font-weight: 600;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
+.publms-learn__meter {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+	white-space: nowrap;
+}
+
+.publms-learn__meter-track {
+	display: block;
+	inline-size: 6rem;
+	block-size: 0.375rem;
+	overflow: hidden;
+	background: var(--publms-learn-line);
+	border-radius: 1rem;
+}
+
+.publms-learn__meter-fill {
+	display: block;
+	block-size: 100%;
+	background: var(--publms-learn-accent);
+	transition: inline-size 0.4s ease;
+}
+
+.publms-learn__icon-button {
+	display: inline-grid;
+	place-items: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	padding: 0;
+	color: inherit;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 0.5rem;
+	cursor: pointer;
+
+	&:hover {
+		background: var(--publms-learn-bg);
+	}
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+// Without JavaScript there is nothing to toggle: the outline is always visible.
+.publms-learn:not(.is-enhanced) .publms-learn__outline-toggle {
+	display: none;
+}
+
+// Layout.
+.publms-learn__body {
+	display: grid;
+	grid-template-columns: var(--publms-learn-outline-size) minmax(0, 1fr);
+	align-items: start;
+}
+
+.publms-learn__outline {
+	position: sticky;
+	inset-block-start: var(--publms-learn-bar);
+	block-size: calc(100vh - var(--publms-learn-bar));
+	max-block-size: calc(100vh - var(--publms-learn-bar));
+	padding: 1.25rem 1rem 2rem;
+	overflow-y: auto;
+	background: var(--publms-learn-surface);
+	border-inline-end: 1px solid var(--publms-learn-line);
+	overscroll-behavior: contain;
+
+	.admin-bar & {
+		inset-block-start: calc(var(--publms-learn-bar) + var(--wp-admin--admin-bar--height, 32px));
+	}
+}
+
+.publms-learn__outline-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-block-end: 0.5rem;
+}
+
+.publms-learn__outline-title {
+	margin: 0;
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+}
+
+.publms-learn__outline-close {
+	display: none;
+}
+
+@media (max-width: 900px) {
+
+	.publms-learn__body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	// Without JavaScript the outline follows the content.
+	.publms-learn:not(.is-enhanced) .publms-learn__outline {
+		position: static;
+		order: 2;
+		block-size: auto;
+		max-block-size: none;
+		border-inline-end: 0;
+		border-block-start: 1px solid var(--publms-learn-line);
+	}
+
+	// With JavaScript it is a drawer.
+	.publms-learn.is-enhanced .publms-learn__outline {
+		position: fixed;
+		inset-block: 0;
+		inset-inline-start: 0;
+		z-index: 30;
+		inline-size: min(var(--publms-learn-outline-size), 88vw);
+		block-size: auto;
+		max-block-size: none;
+		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0%);
+		transform: translateX(-100%);
+		visibility: hidden;
+
+		[dir="rtl"] & {
+			transform: translateX(100%);
+		}
+	}
+
+	// Slide only once the learner has used the toggle, not when the
+	// script takes over.
+	.publms-learn.is-enhanced.is-touched .publms-learn__outline {
+		transition: transform 0.25s ease, visibility 0.25s, box-shadow 0.25s;
+	}
+
+	.publms-learn.is-enhanced.is-outline-open .publms-learn__outline {
+		box-shadow: 0 0 0 100vmax rgb(0 0 0 / 40%);
+		transform: none;
+		visibility: visible;
+	}
+
+	.publms-learn.is-enhanced .publms-learn__outline-close {
+		display: inline-grid;
+	}
+
+	.publms-learn__meter-track {
+		display: none;
+	}
+}
+
+// Wide screens: the outline can be put away for a focused, full-width page.
+@media (min-width: 901px) {
+
+	.publms-learn.is-outline-collapsed .publms-learn__body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.publms-learn.is-outline-collapsed .publms-learn__outline {
+		display: none;
+	}
+}
+
+// The route: one line, a station per item.
+.publms-route__section + .publms-route__section {
+	margin-block-start: 1.25rem;
+}
+
+.publms-route__section-title {
+	display: flex;
+	gap: 0.75rem;
+	justify-content: space-between;
+	margin: 0 0 0.5rem;
+	font-size: 0.9375rem;
+	font-weight: 650;
+	line-height: 1.3;
+}
+
+.publms-route__section-count {
+	flex: none;
+	color: var(--publms-learn-muted);
+	font-size: 0.8125rem;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-route {
+	--station: 1.375rem;
+
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-route__stop {
+	position: relative;
+	display: grid;
+	grid-template-columns: var(--station) minmax(0, 1fr);
+	gap: 0.75rem;
+	padding-block: 0.375rem;
+
+	// The line to the next station: dashed ahead, solid once this station is done.
+	&:not(:last-child)::after {
+		position: absolute;
+		inset-block: calc(0.375rem + var(--station)) calc(-0.375rem);
+		inset-inline-start: calc(var(--station) / 2 - 1px);
+		border-inline-start: 2px dashed var(--publms-learn-line);
+		content: "";
+	}
+
+	&.is-done:not(:last-child)::after {
+		border-inline-start-style: solid;
+		border-inline-start-color: var(--publms-learn-accent);
+	}
+}
+
+.publms-route__station {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	place-items: center;
+	inline-size: var(--station);
+	block-size: var(--station);
+	margin-block-start: 0.0625rem;
+	color: transparent;
+	background: var(--publms-learn-surface);
+	border: 2px solid var(--publms-learn-muted);
+	border-radius: 50%;
+
+	.publms-icon {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+	}
+
+	.is-done & {
+		color: var(--publms-learn-on-accent);
+		background: var(--publms-learn-accent);
+		border-color: var(--publms-learn-accent);
+		transition: background-color 0.3s ease;
+	}
+
+	.is-current & {
+		border-color: var(--publms-learn-accent);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--publms-learn-accent) 25%, transparent);
+	}
+
+	.is-locked & {
+		color: var(--publms-learn-muted);
+		border-style: dashed;
+	}
+}
+
+.publms-route__link {
+	display: block;
+	padding: 0.125rem 0.375rem;
+	margin-inline-start: -0.375rem;
+	text-decoration: none;
+	border-radius: 0.375rem;
+
+	&:is(a):hover {
+		background: var(--publms-learn-bg);
+	}
+
+	&[aria-current="page"] .publms-route__title {
+		font-weight: 650;
+	}
+
+	.is-locked & {
+		color: var(--publms-learn-muted);
+	}
+}
+
+.publms-route__title {
+	display: block;
+	font-size: 0.9375rem;
+	line-height: 1.35;
+}
+
+.publms-route__meta {
+	display: block;
+	color: var(--publms-learn-muted);
+	font-size: 0.8125rem;
+}
+
+// Content.
+.publms-learn__main {
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding: clamp(1.5rem, 3vw, 2.75rem) var(--publms-learn-gutter) 4rem;
+
+	&:focus {
+		outline: none;
+	}
+}
+
+.publms-learn__heading {
+	margin-block-end: 1.5rem;
+}
+
+.publms-learn__kicker {
+	margin: 0 0 0.375rem;
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+}
+
+.publms-learn__position::before {
+	content: "·";
+	margin-inline: 0.375rem;
+}
+
+.publms-learn__title {
+	margin: 0;
+	font-family: var(--wp--preset--font-family--heading, inherit);
+	font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.publms-learn__subtitle {
+	margin: 2rem 0 0.75rem;
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+
+.publms-learn__content {
+	max-inline-size: 80ch;
+	font-family: var(--wp--preset--font-family--body, inherit);
+	font-size: 1.125rem;
+	line-height: 1.7;
+
+	> * + * {
+		margin-block-start: 1.25em;
+	}
+
+	img,
+	video,
+	iframe {
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+}
+
+.publms-learn__video {
+	margin: 0 0 1.5rem;
+	overflow: hidden;
+	background: #000;
+	border-radius: 0.75rem;
+
+	iframe,
+	video,
+	.wp-video {
+		display: block;
+		inline-size: 100% !important;
+		block-size: auto;
+		aspect-ratio: 16 / 9;
+	}
+}
+
+// Audio and PDF lessons, transcripts, and embeds that could not load
+// (adoption plan R2, I10).
+.publms-learn__audio {
+	margin: 0 0 1.5rem;
+
+	audio {
+		inline-size: 100%;
+	}
+}
+
+.publms-learn__document {
+	margin: 0 0 1.5rem;
+
+	iframe {
+		display: block;
+		inline-size: 100%;
+		block-size: min(80vh, 60rem);
+		border: 1px solid var(--publms-learn-line);
+		border-radius: 0.75rem;
+		background: var(--publms-learn-surface);
+	}
+
+	figcaption {
+		margin-block-start: 0.5rem;
+		font-size: 0.875rem;
+	}
+}
+
+.publms-learn__transcript {
+	margin: 0 0 1.5rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--publms-learn-line);
+	border-radius: 0.75rem;
+	background: var(--publms-learn-surface);
+
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+}
+
+.publms-rate {
+	margin-block: 1.5rem;
+	padding: 1.25rem 1.5rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-radius: 0.75rem;
+}
+
+.publms-rate {
+
+	.publms-review-form {
+		display: grid;
+		gap: 0.75rem;
+		justify-items: start;
+	}
+
+	.publms-field {
+		display: grid;
+		gap: 0.25rem;
+		inline-size: 100%;
+	}
+
+	.publms-rating-input {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		margin: 0;
+		padding: 0;
+		border: 0;
+
+		label {
+			display: inline-flex;
+			gap: 0.375rem;
+			align-items: center;
+		}
+	}
+}
+
+.publms-rate__later {
+	margin-block-start: 0.5rem;
+
+	.publms-button--link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--publms-learn-muted);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+}
+
+.publms-learn__embed-fallback {
+	margin: 0;
+	padding: 1.5rem;
+	color: #fff;
+
+	a {
+		color: inherit;
+	}
+}
+
+.publms-learn__locked {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+	padding: 1.5rem;
+	background: var(--publms-learn-surface);
+	border: 1px dashed var(--publms-learn-line);
+	border-radius: 0.75rem;
+
+	> .publms-icon {
+		inline-size: 2rem;
+		block-size: 2rem;
+		color: var(--publms-learn-muted);
+	}
+}
+
+.publms-learn__locked-text {
+	margin: 0;
+	font-size: 1.125rem;
+}
+
+.publms-learn__locked-list {
+	display: grid;
+	gap: 0.375rem;
+	margin: 0;
+	padding-inline-start: 1.25rem;
+}
+
+.publms-learn__error {
+	padding: 0.75rem 1rem;
+	color: var(--publms-learn-danger);
+	border: 1px solid currentcolor;
+	border-radius: 0.5rem;
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.publms-learn__note {
+	color: var(--publms-learn-muted);
+}
+
+// Pager.
+.publms-learn__pager {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	gap: 1rem;
+	align-items: center;
+	margin-block-start: 3rem;
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--publms-learn-line);
+}
+
+.publms-learn__pager-next {
+	text-align: end;
+}
+
+.publms-pager-link {
+	display: inline-grid;
+	gap: 0.125rem;
+	max-inline-size: 16rem;
+	padding: 0.5rem 0.75rem;
+	text-decoration: none;
+	border-radius: 0.5rem;
+
+	&:hover {
+		background: var(--publms-learn-surface);
+	}
+}
+
+.publms-pager-link__label {
+	color: var(--publms-learn-muted);
+	font-size: 0.8125rem;
+}
+
+.publms-pager-link__title {
+	font-weight: 600;
+}
+
+.publms-learn__done {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+	margin: 0;
+	color: var(--publms-learn-ok);
+	font-weight: 600;
+}
+
+@media (max-width: 640px) {
+
+	.publms-learn__pager {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.publms-learn__pager-main {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+}
+
+// Buttons and fields inside the learning area use its own tokens.
+.publms-learn {
+	--publms-button-bg: var(--publms-learn-surface);
+	--publms-button-ink: var(--publms-learn-ink);
+	--publms-button-line: var(--publms-learn-line);
+	--publms-accent: var(--publms-learn-accent);
+	--publms-on-accent: var(--publms-learn-on-accent);
+	--publms-line: var(--publms-learn-line);
+	--publms-muted: var(--publms-learn-muted);
+	--publms-surface: var(--publms-learn-surface);
+}
+
+// Quiz.
+.publms-quiz__timer {
+	position: sticky;
+	inset-block-start: calc(var(--publms-learn-bar) + 0.5rem);
+	z-index: 5;
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.5rem 0.875rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-radius: 2rem;
+}
+
+.publms-quiz__clock {
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-quiz__deadline {
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+}
+
+.publms-quiz__questions {
+	display: grid;
+	gap: 1.25rem;
+	margin: 1.5rem 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: question;
+}
+
+.publms-question {
+	padding: 1.25rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-radius: 0.75rem;
+	counter-increment: question;
+
+	fieldset {
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+}
+
+.publms-question__title {
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	inline-size: 100%;
+	margin-block-end: 0.75rem;
+	padding: 0;
+	font-size: 1.0625rem;
+	font-weight: 600;
+
+	&::before {
+		content: counter(question) ".";
+		color: var(--publms-learn-muted);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.publms-question__points {
+	margin-inline-start: auto;
+	color: var(--publms-learn-muted);
+	font-size: 0.8125rem;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+// A picture or a sound the question refers to (adoption plan R4).
+.publms-question__media {
+	margin: 0 0 1rem;
+
+	// Bounded, so the answers stay near the question; never cropped.
+	img {
+		display: block;
+		inline-size: auto;
+		max-inline-size: 100%;
+		block-size: auto;
+		max-block-size: min(60vh, 28rem);
+		object-fit: contain;
+		border-radius: 6px;
+	}
+
+	audio {
+		inline-size: 100%;
+	}
+}
+
+// Blank questions, said once before submitting (adoption plan R4).
+.publms-quiz__warning {
+	margin-block: 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--publms-learn-danger);
+	border-radius: 6px;
+
+	&[hidden] {
+		display: none;
+	}
+
+	p {
+		margin: 0 0 0.5rem;
+
+		&:last-child {
+			margin: 0;
+		}
+	}
+}
+
+.publms-result__types {
+	margin-block: 1rem 1.5rem;
+	inline-size: 100%;
+
+	caption {
+		text-align: start;
+		font-weight: 600;
+		padding-block-end: 0.5rem;
+	}
+}
+
+.publms-question__hint {
+	margin: 0 0 0.5rem;
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+}
+
+// Results.
+.publms-result {
+	padding: 1.5rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-inline-start: 4px solid var(--publms-learn-muted);
+	border-radius: 0.75rem;
+
+	&--passed {
+		border-inline-start-color: var(--publms-learn-ok);
+	}
+
+	&--failed {
+		border-inline-start-color: var(--publms-learn-danger);
+	}
+}
+
+.publms-result__title {
+	margin: 0;
+	font-size: 1.375rem;
+}
+
+.publms-result__score {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: baseline;
+}
+
+.publms-result__percent {
+	font-size: 2.5rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.publms-result__detail {
+	color: var(--publms-learn-muted);
+}
+
+.publms-result__questions {
+	display: grid;
+	gap: 0.75rem;
+	margin: 1.5rem 0;
+	padding-inline-start: 1.25rem;
+}
+
+.publms-result__question {
+	padding-inline-start: 0.5rem;
+
+	&.is-right .publms-result__question-mark {
+		color: var(--publms-learn-ok);
+	}
+
+	&.is-wrong .publms-result__question-mark {
+		color: var(--publms-learn-danger);
+	}
+}
+
+.publms-result__question-title,
+.publms-result__question-mark {
+	margin: 0;
+}
+
+.publms-result__question-mark,
+.publms-result__feedback {
+	font-size: 0.875rem;
+}
+
+.publms-result__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-block-end: 0;
+}
+
+.publms-attempts__list {
+	padding-inline-start: 1.25rem;
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		padding-block: 0.25rem;
+	}
+}
+
+.publms-attempts__score {
+	color: var(--publms-learn-muted);
+}
+
+// Assignment.
+.publms-submission {
+	padding: 1.25rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-radius: 0.75rem;
+
+	.publms-learn__subtitle {
+		margin-block-start: 0;
+	}
+}
+
+.publms-submission__feedback {
+	margin: 1rem 0;
+	padding-inline-start: 1rem;
+	border-inline-start: 3px solid var(--publms-learn-accent);
+}
+
+.publms-submission__files {
+	padding: 0;
+	list-style: none;
+
+	a {
+		display: inline-flex;
+		gap: 0.375rem;
+		align-items: center;
+	}
+}
+
+.publms-submission__size {
+	margin-inline-start: 0.5rem;
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+}
+
+.publms-assignment-form {
+	display: grid;
+	gap: 1rem;
+	margin-block-start: 1.5rem;
+}
+
+// Discussion.
+.publms-discussion {
+	margin-block-start: 3rem;
+
+	summary {
+		cursor: pointer;
+		list-style-position: outside;
+	}
+
+	summary .publms-learn__subtitle {
+		display: inline;
+	}
+}
+
+.publms-discussion__list,
+.publms-discussion__answers {
+	display: grid;
+	gap: 1rem;
+	margin: 1rem 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-discussion__question {
+	padding: 1rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-radius: 0.75rem;
+}
+
+.publms-discussion__answers {
+	padding-inline-start: 1rem;
+	border-inline-start: 2px solid var(--publms-learn-line);
+}
+
+.publms-discussion__answer.is-staff {
+	border-inline-start: 2px solid var(--publms-learn-accent);
+	margin-inline-start: calc(-1rem - 2px);
+	padding-inline-start: calc(1rem);
+}
+
+.publms-discussion__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0 0 0.25rem;
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+
+	strong {
+		color: var(--publms-learn-ink);
+	}
+}
+
+.publms-discussion__text p {
+	margin: 0 0 0.5rem;
+}
+
+.publms-discussion__reply,
+.publms-discussion__ask {
+	display: grid;
+	gap: 0.5rem;
+	justify-items: start;
+	margin-block-start: 0.75rem;
+
+	.publms-field {
+		inline-size: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.publms-learn *,
+	.publms-learn *::before,
+	.publms-learn *::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+@media print {
+
+	.publms-learn__bar,
+	.publms-learn__outline,
+	.publms-learn__pager,
+	.publms-discussion {
+		display: none;
+	}
+
+	.publms-learn__body {
+		display: block;
+	}
+}
+
+// Notifications in the top bar (plan L9).
+.publms-learn__bell {
+	position: relative;
+	color: inherit;
+	text-decoration: none;
+}
+
+.publms-learn__bell-count {
+	position: absolute;
+	inset-block-start: 0.125rem;
+	inset-inline-end: 0.125rem;
+	min-inline-size: 1.125rem;
+	padding: 0 0.3rem;
+	color: var(--publms-learn-on-accent);
+	block-size: 1.125rem;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	line-height: 1.6;
+	text-align: center;
+	background: var(--publms-learn-accent);
+	border-radius: 1rem;
+}
+
+.publms-learn__muted {
+	color: var(--publms-learn-muted);
+	font-size: 0.875rem;
+}
+
+// A student's notes and bookmark on the item.
+.publms-notes {
+	display: grid;
+	gap: 0.75rem;
+	margin-block-start: 2.5rem;
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--publms-learn-line);
+
+	form {
+		margin: 0;
+	}
+
+	textarea {
+		min-block-size: 6rem;
+		background: var(--publms-learn-surface);
+	}
+
+	.publms-button .publms-icon {
+		inline-size: 1rem;
+		block-size: 1rem;
+	}
+
+	[aria-pressed="true"] {
+		color: var(--publms-learn-accent);
+	}
+}
+
+.publms-notes__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+
+	.publms-learn__subtitle {
+		margin: 0;
+	}
+}
+
+.publms-notes__form {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.publms-notes__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	margin: 0;
+}
+
+// A live session (plan L10): when it is, and a join button that opens
+// shortly before the start.
+.publms-live {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.75rem 1rem;
+	align-items: start;
+	margin-block-end: 1.5rem;
+	padding: 1rem 1.25rem;
+	background: var(--publms-learn-surface);
+	border: 1px solid var(--publms-learn-line);
+	border-inline-start: 4px solid var(--publms-learn-accent);
+	border-radius: 0.75rem;
+
+	> .publms-icon {
+		inline-size: 1.75rem;
+		block-size: 1.75rem;
+		color: var(--publms-learn-accent);
+	}
+
+	&.is-over {
+		border-inline-start-color: var(--publms-learn-line);
+
+		> .publms-icon {
+			color: var(--publms-learn-muted);
+		}
+	}
+
+	@media (min-width: 720px) {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+	}
+}
+
+.publms-live__title {
+	margin: 0;
+	font-size: 1.0625rem;
+}
+
+.publms-live__when {
+	margin: 0.25rem 0 0;
+}
+
+.publms-live__actions {
+	display: grid;
+	gap: 0.375rem;
+	grid-column: 1 / -1;
+	justify-items: start;
+
+	@media (min-width: 720px) {
+		grid-column: auto;
+		justify-items: end;
+		text-align: end;
+	}
+}
+
+.publms-live__note {
+	margin: 0;
+	max-inline-size: 22rem;
+}
+
+// Files to download (plan B14).
+.publms-learn__downloads {
+	margin-block-start: 2rem;
+
+	ul {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		align-items: center;
+		padding: 0.625rem 0.875rem;
+		background: var(--publms-learn-surface);
+		border: 1px solid var(--publms-learn-line);
+		border-radius: 0.5rem;
+	}
+
+	a {
+		display: inline-flex;
+		gap: 0.5rem;
+		align-items: center;
+		color: inherit;
+		font-weight: 600;
+	}
+}
+
+// Pro: watch-time rule under a lesson's video.
+.publms-watch {
+	display: grid;
+	gap: 0.375rem;
+	margin: 0.75rem 0 0;
+	font-size: 0.875rem;
+	color: var(--publms-learn-muted);
+
+	&.is-done {
+		color: var(--publms-learn-ok);
+	}
+}
+
+.publms-watch__bar {
+	display: block;
+	block-size: 0.375rem;
+	overflow: hidden;
+	background: var(--publms-learn-line);
+	border-radius: 1rem;
+
+	span {
+		display: block;
+		block-size: 100%;
+		background: currentcolor;
+		border-radius: inherit;
+		transition: inline-size 0.3s ease;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+}
+
+// Widths come in as `--publms-fill`: custom properties pass the CSS
+// filter of wp_kses, and logical properties such as inline-size do not.
+[style*="--publms-fill"] {
+	inline-size: var(--publms-fill);
+}

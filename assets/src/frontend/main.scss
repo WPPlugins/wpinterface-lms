@@ -1,0 +1,3069 @@
+// Course pages, the catalogue, the dashboards and the plugin's blocks.
+// Every view uses the full width of the screen with fluid gutters
+// (docs/design/learning-area.md); colours and fonts come from the theme.
+// Logical properties throughout, so right-to-left languages mirror.
+
+@use "shared";
+@use "certificate";
+
+:root {
+	--publms-accent: var(--wp--preset--color--primary, var(--wp--preset--color--contrast, #1d4ed8));
+	--publms-on-accent: var(--wp--preset--color--base, #fff);
+	--publms-ink: var(--wp--preset--color--contrast, #1e1e1e);
+	--publms-surface: var(--wp--preset--color--base, #fff);
+	--publms-tint: color-mix(in srgb, var(--publms-accent) 7%, var(--publms-surface));
+	--publms-muted: color-mix(in srgb, var(--publms-ink) 62%, transparent);
+	--publms-line: color-mix(in srgb, var(--publms-ink) 14%, transparent);
+	--publms-radius: 12px;
+	--publms-gutter: clamp(1rem, 3vw, 3.5rem);
+	--publms-ok: #1f7a4d;
+	--publms-danger: #b42318;
+	--publms-star: #c98a0b;
+}
+
+// The full-width frame.
+body.publms-fullwidth {
+	overflow-x: clip;
+}
+
+.publms-shell {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	padding-inline: var(--publms-gutter);
+	padding-block-end: clamp(2rem, 5vw, 5rem);
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	// Block-theme flow spacing would push grid items apart; the grids
+	// space themselves.
+	&.is-layout-flow > *,
+	.is-layout-flow > * {
+		margin-block-start: 0;
+	}
+}
+
+// Classic themes put content in a container; break out of it.
+.publms-bleed {
+	inline-size: 100vw;
+	max-inline-size: 100vw;
+	margin-inline: calc(50% - 50vw);
+}
+
+.publms-block {
+	margin-block: 0 clamp(2rem, 4vw, 3.5rem);
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+}
+
+.publms-block__title {
+	margin-block: 0 1.25rem;
+	font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+	line-height: 1.25;
+
+	&--small {
+		font-size: 1.125rem;
+	}
+}
+
+.publms-muted {
+	color: var(--publms-muted);
+}
+
+.publms-avatar {
+	flex: none;
+	inline-size: 40px;
+	block-size: 40px;
+	border-radius: 50%;
+	object-fit: cover;
+
+	&--small {
+		inline-size: 24px;
+		block-size: 24px;
+	}
+
+	&--large {
+		inline-size: 80px;
+		block-size: 80px;
+	}
+}
+
+.publms-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.125rem 0.625rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.6;
+	background: var(--publms-tint);
+	border-radius: 2rem;
+
+	&--ok {
+		color: var(--publms-ok);
+		background: color-mix(in srgb, var(--publms-ok) 12%, transparent);
+	}
+
+	&--bad {
+		color: var(--publms-danger);
+		background: color-mix(in srgb, var(--publms-danger) 10%, transparent);
+	}
+}
+
+.publms-button--small {
+	min-block-size: 2.25rem;
+	padding: 0.375rem 0.875rem;
+	font-size: 0.875rem;
+}
+
+// Progress ring.
+.publms-ring {
+	position: relative;
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--size, 56px);
+	min-inline-size: var(--size, 56px);
+	block-size: var(--size, 56px);
+
+	svg {
+		position: absolute;
+		inset: 0;
+		inline-size: 100%;
+		block-size: 100%;
+		transform: rotate(-90deg);
+	}
+
+	circle {
+		fill: none;
+		stroke-width: 5;
+	}
+}
+
+.publms-ring__track {
+	stroke: var(--publms-line);
+}
+
+.publms-ring__value {
+	stroke: var(--publms-accent);
+	stroke-linecap: round;
+}
+
+.publms-ring__text {
+	position: relative;
+	font-size: calc(var(--size, 56px) * 0.24);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+
+// "100%": four characters in the same circle.
+.publms-ring--full .publms-ring__text {
+	font-size: calc(var(--size, 56px) * 0.2);
+}
+
+// Course page.
+.publms-course-hero {
+	margin-inline: calc(-1 * var(--publms-gutter));
+	margin-block-end: clamp(2rem, 4vw, 3.5rem);
+	padding: clamp(2rem, 5vw, 4.5rem) var(--publms-gutter);
+	background: var(--publms-tint);
+	border-block-end: 1px solid var(--publms-line);
+}
+
+.publms-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: clamp(1.5rem, 4vw, 4rem);
+	align-items: center;
+
+	&--text {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (max-width: 960px) {
+		grid-template-columns: minmax(0, 1fr);
+
+		.publms-hero__media {
+			grid-row: 1;
+		}
+	}
+}
+
+.publms-hero__crumbs {
+	margin: 0 0 0.75rem;
+	font-size: 0.9375rem;
+
+	a {
+		color: var(--publms-accent);
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+}
+
+.publms-hero__title {
+	max-inline-size: 22ch;
+	margin: 0;
+	font-size: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+	line-height: 1.08;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+.publms-hero--text .publms-hero__title {
+	max-inline-size: 32ch;
+}
+
+.publms-hero__summary {
+	max-inline-size: 60ch;
+	margin: 1rem 0 0;
+	color: var(--publms-muted);
+	font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+	line-height: 1.55;
+}
+
+.publms-hero__byline {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	margin-block-start: 1.5rem;
+	font-weight: 600;
+}
+
+.publms-hero__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin: 1.25rem 0 0;
+	padding: 0;
+	color: var(--publms-muted);
+	font-size: 0.9375rem;
+	list-style: none;
+
+	li + li::before {
+		display: inline-block;
+		inline-size: 4px;
+		block-size: 4px;
+		margin-inline-end: 1.5rem;
+		vertical-align: middle;
+		background: currentcolor;
+		border-radius: 50%;
+		content: "";
+		opacity: 0.5;
+		translate: 0 -2px;
+		margin-inline-start: -0.5rem;
+	}
+
+	strong {
+		color: var(--publms-ink);
+	}
+}
+
+.publms-hero__rating {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+}
+
+.publms-hero__media {
+	margin: 0;
+	overflow: hidden;
+	border-radius: var(--publms-radius);
+	box-shadow: 0 24px 48px -24px rgb(0 0 0 / 35%);
+
+	img,
+	iframe,
+	video {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border: 0;
+	}
+}
+
+.publms-course-page__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) clamp(19rem, 24vw, 25rem);
+	gap: clamp(1.5rem, 4vw, 4rem);
+	align-items: start;
+
+	@media (max-width: 1000px) {
+		grid-template-columns: minmax(0, 1fr);
+
+		.publms-course-page__aside {
+			grid-row: 1;
+		}
+	}
+}
+
+.publms-course-page__aside {
+	position: sticky;
+	inset-block-start: calc(var(--wp-admin--admin-bar--height, 0px) + 1.5rem);
+
+	@media (max-width: 1000px) {
+		position: static;
+	}
+
+	.publms-block {
+		margin-block-end: 0;
+	}
+}
+
+.publms-course-description .entry-content,
+.publms-course-description .wp-block-post-content {
+	max-inline-size: 80ch;
+	font-size: 1.0625rem;
+	line-height: 1.7;
+}
+
+// What you will learn.
+.publms-outcomes {
+	padding: clamp(1.25rem, 2.5vw, 2rem);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+}
+
+.publms-outcomes__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+	gap: 0.75rem 2rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		gap: 0.625rem;
+		align-items: flex-start;
+		line-height: 1.5;
+	}
+
+	.publms-icon {
+		margin-block-start: 0.125rem;
+		color: var(--publms-ok);
+	}
+}
+
+.publms-outcomes__pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: 1.5rem 3rem;
+	margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.publms-plain-list {
+	margin: 0;
+	padding-inline-start: 1.25rem;
+	line-height: 1.6;
+
+	li + li {
+		margin-block-start: 0.375rem;
+	}
+}
+
+// Enroll card.
+.publms-enroll-card {
+	display: grid;
+	gap: 1.25rem;
+	padding: clamp(1.25rem, 2vw, 1.75rem);
+	background: var(--publms-surface);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+	box-shadow: 0 18px 40px -28px rgb(0 0 0 / 40%);
+}
+
+.publms-enroll-card__price {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: baseline;
+	margin: 0;
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1;
+
+	del {
+		color: var(--publms-muted);
+		font-size: 1.125rem;
+		font-weight: 500;
+	}
+}
+
+// Courses to finish first.
+.publms-enroll__prereqs {
+	display: grid;
+	gap: 0.375rem;
+	margin: 0;
+	padding-inline-start: 1.25rem;
+}
+
+// Buy now above add to cart, the same width.
+.publms-buy {
+	display: grid;
+	gap: 0.625rem;
+}
+
+.publms-enroll-card__action {
+	display: grid;
+	gap: 0.75rem;
+
+	form {
+		margin: 0;
+	}
+}
+
+.publms-ring-row {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+}
+
+.publms-enroll__status,
+.publms-enroll__next,
+.publms-enroll__note {
+	margin: 0;
+}
+
+.publms-enroll__status {
+	font-weight: 600;
+}
+
+.publms-enroll__next,
+.publms-enroll__note {
+	color: var(--publms-muted);
+	font-size: 0.9375rem;
+}
+
+.publms-enroll-card__includes {
+	padding-block-start: 1.25rem;
+	border-block-start: 1px solid var(--publms-line);
+
+	ul {
+		display: grid;
+		gap: 0.625rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		gap: 0.625rem;
+		align-items: center;
+		font-size: 0.9375rem;
+	}
+
+	.publms-icon {
+		color: var(--publms-muted);
+	}
+}
+
+.publms-enroll-card__heading {
+	margin: 0 0 0.75rem;
+	font-weight: 700;
+}
+
+// Pro: plans that include the course.
+.publms-enroll-card__plans {
+	padding-block-start: 1.25rem;
+	border-block-start: 1px solid var(--publms-line);
+
+	ul {
+		display: grid;
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.625rem;
+		align-items: baseline;
+	}
+
+	a {
+		font-weight: 600;
+	}
+}
+
+// Curriculum.
+.publms-curriculum__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	align-items: baseline;
+	justify-content: space-between;
+	margin-block-end: 1.25rem;
+
+	.publms-block__title {
+		margin: 0;
+	}
+}
+
+.publms-curriculum__summary {
+	margin: 0;
+	color: var(--publms-muted);
+}
+
+.publms-curriculum {
+	overflow: hidden;
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+}
+
+.publms-curriculum__section + .publms-curriculum__section {
+	border-block-start: 1px solid var(--publms-line);
+}
+
+.publms-curriculum__section-title {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	padding: 1rem 1.25rem;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+	background: var(--publms-tint);
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	&::before {
+		flex: none;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		border-block-end: 2px solid currentcolor;
+		border-inline-end: 2px solid currentcolor;
+		content: "";
+		rotate: -45deg;
+		transition: rotate 0.2s ease;
+	}
+
+	[open] > &::before {
+		rotate: 45deg;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--publms-accent);
+		outline-offset: -2px;
+	}
+}
+
+.publms-curriculum__section-name {
+	flex: 1;
+}
+
+.publms-curriculum__count {
+	color: var(--publms-muted);
+	font-size: 0.875rem;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+.publms-curriculum__items {
+	margin: 0;
+	padding: 0.25rem 0;
+	list-style: none;
+}
+
+.publms-curriculum__item {
+	display: grid;
+	grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+	gap: 0.875rem;
+	align-items: center;
+	padding: 0.625rem 1.25rem;
+
+	&.is-locked {
+		color: var(--publms-muted);
+	}
+
+	&.is-done .publms-curriculum__icon {
+		color: var(--publms-ok);
+	}
+
+	&.is-next {
+		background: color-mix(in srgb, var(--publms-accent) 6%, transparent);
+		box-shadow: inset 3px 0 0 var(--publms-accent);
+	}
+}
+
+.publms-curriculum__link {
+	color: inherit;
+	text-decoration: none;
+
+	&:is(a):hover {
+		text-decoration: underline;
+	}
+}
+
+.publms-curriculum__icon {
+	display: grid;
+	place-items: center;
+	color: var(--publms-muted);
+
+	.publms-icon {
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+	}
+}
+
+.publms-curriculum__type {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	color: var(--publms-muted);
+	font-size: 0.8125rem;
+	white-space: nowrap;
+}
+
+// People.
+.publms-people {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+	gap: 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-person {
+	display: flex;
+	gap: 1.25rem;
+	align-items: flex-start;
+}
+
+.publms-person__name {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.publms-person__meta {
+	margin: 0.125rem 0 0;
+	color: var(--publms-muted);
+	font-size: 0.875rem;
+}
+
+.publms-person__bio {
+	max-inline-size: 70ch;
+
+	p {
+		margin: 0.5rem 0 0;
+	}
+}
+
+// Reviews.
+.publms-reviews__summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem 2.5rem;
+	align-items: center;
+	margin-block-end: 2rem;
+	padding: 1.5rem;
+	background: var(--publms-tint);
+	border-radius: var(--publms-radius);
+}
+
+.publms-reviews__average {
+	margin: 0;
+	font-size: 3.5rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.publms-reviews__histogram {
+	display: grid;
+	gap: 0.25rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	font-size: 0.8125rem;
+	list-style: none;
+
+	li {
+		display: grid;
+		grid-template-columns: 4rem minmax(8rem, 16rem) 2rem;
+		gap: 0.75rem;
+		align-items: center;
+	}
+}
+
+.publms-reviews__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+	gap: 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-review {
+	padding: 1.25rem;
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+}
+
+.publms-review__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	align-items: center;
+	margin: 0 0 0.5rem;
+
+	span:last-child {
+		color: var(--publms-muted);
+		font-size: 0.875rem;
+	}
+}
+
+.publms-review__text p {
+	margin: 0;
+}
+
+.publms-review-form {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+	max-inline-size: 48rem;
+	margin-block-start: 2rem;
+
+	.publms-field {
+		inline-size: 100%;
+	}
+}
+
+.publms-rating-input {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	label {
+		display: inline-flex;
+		gap: 0.375rem;
+		align-items: center;
+	}
+}
+
+// Catalogue.
+.publms-catalog__head {
+	margin-inline: calc(-1 * var(--publms-gutter));
+	margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+	padding: clamp(1.75rem, 4vw, 3.5rem) var(--publms-gutter);
+	background: var(--publms-tint);
+	border-block-end: 1px solid var(--publms-line);
+
+	h1 {
+		margin: 0;
+		font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+		line-height: 1.1;
+	}
+
+	.wp-block-term-description {
+		max-inline-size: 70ch;
+		margin-block-start: 0.75rem;
+		color: var(--publms-muted);
+	}
+}
+
+.publms-catalog__body {
+	display: grid;
+	grid-template-columns: clamp(15rem, 18vw, 19rem) minmax(0, 1fr);
+	gap: clamp(1.5rem, 3vw, 3rem);
+	align-items: start;
+
+	> .publms-block {
+		margin-block-end: 0;
+	}
+
+	@media (max-width: 900px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.publms-filters {
+	position: sticky;
+	inset-block-start: calc(var(--wp-admin--admin-bar--height, 0px) + 1.5rem);
+
+	@media (max-width: 900px) {
+		position: static;
+		border: 1px solid var(--publms-line);
+		border-radius: var(--publms-radius);
+	}
+}
+
+.publms-filters__toggle {
+	display: none;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.875rem 1rem;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	@media (max-width: 900px) {
+		display: flex;
+	}
+}
+
+.publms-filters__form {
+	display: grid;
+	gap: 1.5rem;
+
+	@media (max-width: 900px) {
+		padding: 0 1rem 1rem;
+	}
+}
+
+.publms-filters__group {
+	display: grid;
+	gap: 0.375rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	legend {
+		float: none;
+		inline-size: auto;
+		margin: 0 0 0.5rem;
+		padding: 0;
+		font-size: 1rem;
+		font-weight: 700;
+	}
+}
+
+.publms-check {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 0.625rem;
+	align-items: center;
+	min-block-size: 2rem;
+	cursor: pointer;
+
+	input {
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+		margin: 0;
+		accent-color: var(--publms-accent);
+	}
+}
+
+.publms-check__count {
+	color: var(--publms-muted);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-filters__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+// With the script, filters apply as they change.
+.publms-js [data-publms-autosubmit] [data-publms-apply] {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.publms-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1rem;
+	align-items: center;
+	margin-block-end: 1.5rem;
+}
+
+.publms-toolbar__count {
+	margin: 0;
+	font-weight: 600;
+}
+
+.publms-toolbar__end {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	margin-inline-start: auto;
+}
+
+.publms-toolbar__sort {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+
+	label {
+		display: flex;
+		gap: 0.5rem;
+		align-items: center;
+	}
+
+	.publms-input {
+		inline-size: auto;
+		min-block-size: 2.5rem;
+	}
+}
+
+.publms-toolbar__label {
+	color: var(--publms-muted);
+	font-size: 0.875rem;
+	white-space: nowrap;
+}
+
+.publms-view-switch {
+	display: inline-flex;
+	padding: 0.1875rem;
+	border: 1px solid var(--publms-line);
+	border-radius: 0.625rem;
+
+	a {
+		display: grid;
+		place-items: center;
+		inline-size: 2.25rem;
+		block-size: 2.25rem;
+		color: var(--publms-muted);
+		border-radius: 0.5rem;
+
+		&[aria-current="true"] {
+			color: var(--publms-on-accent);
+			background: var(--publms-accent);
+		}
+	}
+}
+
+.publms-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-chip {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+	padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+	color: inherit;
+	font-size: 0.875rem;
+	text-decoration: none;
+	background: var(--publms-tint);
+	border: 1px solid var(--publms-line);
+	border-radius: 2rem;
+
+	.publms-icon {
+		inline-size: 0.875rem;
+		block-size: 0.875rem;
+	}
+
+	&:hover {
+		border-color: var(--publms-accent);
+	}
+}
+
+// Course cards.
+.publms-grid {
+	display: grid;
+	gap: clamp(1rem, 2vw, 1.75rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li {
+		display: flex;
+		margin: 0;
+	}
+
+	&--grid {
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+	}
+
+	&--list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.publms-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	inline-size: 100%;
+	overflow: hidden;
+	background: var(--publms-surface);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+	transition: box-shadow 0.2s ease, translate 0.2s ease;
+
+	&:hover {
+		box-shadow: 0 18px 36px -24px rgb(0 0 0 / 45%);
+		translate: 0 -2px;
+	}
+
+	&:focus-within {
+		outline: 2px solid var(--publms-accent);
+		outline-offset: 2px;
+	}
+}
+
+.publms-card__media {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: var(--publms-tint);
+
+	img {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+}
+
+.publms-card__placeholder {
+	display: grid;
+	place-items: center;
+	block-size: 100%;
+	color: color-mix(in srgb, var(--publms-accent) 55%, transparent);
+	font-size: 3rem;
+	font-weight: 700;
+	background: linear-gradient(135deg, var(--publms-tint), color-mix(in srgb, var(--publms-accent) 16%, var(--publms-surface)));
+}
+
+.publms-badge {
+	position: absolute;
+	inset-block-start: 0.75rem;
+	inset-inline-start: 0.75rem;
+	padding: 0.25rem 0.625rem;
+	color: var(--publms-ink);
+	font-size: 0.75rem;
+	font-weight: 700;
+	background: var(--publms-surface);
+	border-radius: 2rem;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+
+	&--done {
+		color: #fff;
+		background: var(--publms-ok);
+	}
+
+	&--price {
+		color: var(--publms-on-accent);
+		background: var(--publms-accent);
+	}
+}
+
+.publms-card__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.5rem;
+	padding: 1rem 1.125rem 1.125rem;
+}
+
+.publms-card__eyebrow {
+	margin: 0;
+	color: var(--publms-accent);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.publms-card__title {
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.3;
+
+	a {
+		color: inherit;
+		text-decoration: none;
+
+		&::after {
+			position: absolute;
+			inset: 0;
+			content: "";
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+	}
+}
+
+.publms-card__excerpt {
+	display: none;
+	margin: 0;
+	color: var(--publms-muted);
+	line-height: 1.5;
+}
+
+.publms-card__byline {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0;
+	color: var(--publms-muted);
+	font-size: 0.875rem;
+}
+
+.publms-card__footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: space-between;
+	margin-block-start: auto;
+	padding-block-start: 0.75rem;
+	border-block-start: 1px solid var(--publms-line);
+}
+
+.publms-card__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin: 0;
+	padding: 0;
+	color: var(--publms-muted);
+	font-size: 0.8125rem;
+	list-style: none;
+
+	strong {
+		color: var(--publms-ink);
+	}
+}
+
+.publms-card__rating {
+	display: inline-flex;
+	gap: 0.25rem;
+	align-items: center;
+}
+
+.publms-card__progress {
+	display: grid;
+	flex: 1;
+	gap: 0.375rem;
+	min-inline-size: 8rem;
+	font-size: 0.8125rem;
+}
+
+.publms-card__action {
+	position: relative;
+	z-index: 1;
+	min-block-size: 2.25rem;
+	padding-block: 0.375rem;
+}
+
+.publms-card--list {
+
+	@media (min-width: 640px) {
+		display: grid;
+		grid-template-columns: clamp(14rem, 26%, 22rem) minmax(0, 1fr);
+
+		.publms-card__media {
+			block-size: 100%;
+			aspect-ratio: auto;
+			min-block-size: 11rem;
+		}
+
+		.publms-card__body {
+			padding: 1.25rem 1.5rem;
+		}
+
+		.publms-card__title {
+			font-size: 1.375rem;
+		}
+
+		.publms-card__excerpt {
+			display: block;
+		}
+	}
+}
+
+.publms-empty-state {
+	display: grid;
+	gap: 1rem;
+	justify-items: center;
+	padding: clamp(2rem, 6vw, 5rem) 1rem;
+	color: var(--publms-muted);
+	text-align: center;
+	border: 1px dashed var(--publms-line);
+	border-radius: var(--publms-radius);
+
+	> .publms-icon {
+		inline-size: 2.5rem;
+		block-size: 2.5rem;
+	}
+
+	p {
+		max-inline-size: 40ch;
+		margin: 0;
+	}
+}
+
+// Pagination.
+.publms-pagination ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	justify-content: center;
+	margin: 2.5rem 0 0;
+	padding: 0;
+	list-style: none;
+
+	a,
+	span {
+		display: inline-grid;
+		place-items: center;
+		min-inline-size: 2.5rem;
+		min-block-size: 2.5rem;
+		padding-inline: 0.875rem;
+		color: inherit;
+		text-decoration: none;
+		border: 1px solid var(--publms-line);
+		border-radius: 0.625rem;
+	}
+
+	a:hover {
+		border-color: var(--publms-accent);
+	}
+
+	.current {
+		color: var(--publms-on-accent);
+		background: var(--publms-accent);
+		border-color: var(--publms-accent);
+	}
+}
+
+// The plugin's pages and their app shell.
+.publms-app-page {
+	padding-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+// Two classes: a block theme's flow layout rule has the same
+// specificity, comes later, and would take the space away.
+.publms-app-page > .publms-app-page__title {
+	margin: 0 0 clamp(1.25rem, 2.5vw, 2rem);
+	font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+}
+
+.publms-app {
+	display: grid;
+	grid-template-columns: clamp(14rem, 17vw, 17rem) minmax(0, 1fr);
+	gap: clamp(1.5rem, 3vw, 3rem);
+	align-items: start;
+
+	@media (max-width: 900px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.publms-app__nav {
+	position: sticky;
+	inset-block-start: calc(var(--wp-admin--admin-bar--height, 0px) + 1.5rem);
+	display: grid;
+	gap: 1rem;
+	padding: 1rem;
+	background: var(--publms-tint);
+	border-radius: var(--publms-radius);
+
+	@media (max-width: 900px) {
+		position: static;
+	}
+}
+
+.publms-app__drawer {
+	display: grid;
+	gap: 1rem;
+}
+
+.publms-app__drawer-toggle {
+	display: none;
+	gap: 0.625rem;
+	align-items: center;
+	min-block-size: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+	background: var(--publms-surface);
+	border-radius: 0.625rem;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	@media (max-width: 900px) {
+		display: flex;
+	}
+}
+
+.publms-app__me {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	padding: 0.25rem 0.25rem 1rem;
+	border-block-end: 1px solid var(--publms-line);
+
+	p {
+		margin: 0;
+	}
+}
+
+.publms-app__name {
+	font-weight: 700;
+}
+
+.publms-app__role {
+	color: var(--publms-muted);
+	font-size: 0.8125rem;
+}
+
+.publms-app__menu {
+	display: grid;
+	gap: 0.125rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	@media (max-width: 900px) {
+		grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+		gap: 0.375rem;
+	}
+
+	a {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		min-block-size: 2.75rem;
+		padding: 0.5rem 0.75rem;
+		color: inherit;
+		text-decoration: none;
+		border-radius: 0.625rem;
+
+		&:hover {
+			background: color-mix(in srgb, var(--publms-accent) 8%, transparent);
+		}
+
+		&[aria-current="page"] {
+			color: var(--publms-on-accent);
+			font-weight: 600;
+			background: var(--publms-accent);
+
+			.publms-app__count {
+				color: inherit;
+				background: rgb(255 255 255 / 22%);
+			}
+		}
+
+		@media (max-width: 900px) {
+			background: var(--publms-surface);
+		}
+	}
+
+	&--secondary {
+		padding-block-start: 0.75rem;
+		border-block-start: 1px solid var(--publms-line);
+		font-size: 0.9375rem;
+	}
+}
+
+.publms-app__count {
+	margin-inline-start: auto;
+	padding: 0 0.5rem;
+	color: var(--publms-muted);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.6;
+	background: var(--publms-surface);
+	border-radius: 2rem;
+}
+
+.publms-app__main {
+	min-inline-size: 0;
+}
+
+.publms-app__title {
+	margin: 0 0 1.5rem;
+	font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+}
+
+.publms-app__subtitle {
+	margin: 2rem 0 1rem;
+	font-size: 1.125rem;
+}
+
+.publms-app__columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+	gap: clamp(1rem, 2vw, 1.75rem);
+}
+
+.publms-resume {
+	display: grid;
+	grid-template-columns: clamp(12rem, 28%, 24rem) minmax(0, 1fr);
+	margin-block-end: clamp(1rem, 2vw, 1.75rem);
+	overflow: hidden;
+	color: var(--publms-on-accent);
+	background: var(--publms-accent);
+	border-radius: var(--publms-radius);
+
+	@media (max-width: 640px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	a {
+		color: inherit;
+	}
+
+	.publms-meter {
+		background: rgb(255 255 255 / 25%);
+	}
+
+	.publms-meter__fill {
+		background: var(--publms-on-accent);
+	}
+
+	.publms-button--primary {
+		color: var(--publms-accent);
+		background: var(--publms-on-accent);
+		border-color: var(--publms-on-accent);
+	}
+}
+
+.publms-resume--text {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.publms-resume__media {
+	min-block-size: 10rem;
+	background: rgb(0 0 0 / 15%);
+
+	img {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+}
+
+.publms-resume__text {
+	display: grid;
+	gap: 0.625rem;
+	align-content: center;
+	justify-items: start;
+	padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.publms-resume__label,
+.publms-resume__next {
+	margin: 0;
+	opacity: 0.85;
+}
+
+.publms-resume__title {
+	margin: 0;
+	font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem);
+	line-height: 1.2;
+
+	a {
+		text-decoration: none;
+	}
+}
+
+.publms-resume__progress {
+	display: grid;
+	gap: 0.375rem;
+	inline-size: min(100%, 26rem);
+	font-size: 0.875rem;
+}
+
+.publms-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+	gap: clamp(0.75rem, 1.5vw, 1.25rem);
+	margin: 0 0 clamp(1rem, 2vw, 1.75rem);
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: grid;
+		gap: 0.25rem;
+		padding: 1.25rem;
+		border: 1px solid var(--publms-line);
+		border-radius: var(--publms-radius);
+
+		&.is-attention {
+			border-color: var(--publms-accent);
+			box-shadow: inset 0 0 0 1px var(--publms-accent);
+		}
+	}
+}
+
+.publms-stats__value {
+	font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.publms-stats__label {
+	color: var(--publms-muted);
+	font-size: 0.875rem;
+}
+
+.publms-panel {
+	margin-block-end: clamp(1rem, 2vw, 1.75rem);
+	padding: clamp(1rem, 2vw, 1.5rem);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+}
+
+.publms-panel__head {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	margin-block-end: 1rem;
+
+	h3 {
+		margin: 0;
+		font-size: 1.0625rem;
+	}
+}
+
+.publms-rows {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-row {
+	display: flex;
+	gap: 0.875rem;
+	align-items: center;
+	padding-block: 0.75rem;
+
+	& + & {
+		border-block-start: 1px solid var(--publms-line);
+	}
+}
+
+.publms-row__title {
+	display: grid;
+	flex: 1;
+	gap: 0.125rem;
+	min-inline-size: 0;
+	color: inherit;
+	font-weight: 600;
+	text-decoration: none;
+
+	.publms-muted {
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+}
+
+a.publms-row__title:hover {
+	text-decoration: underline;
+}
+
+.publms-row__icon {
+	display: grid;
+	place-items: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	color: var(--publms-accent);
+	background: var(--publms-tint);
+	border-radius: 50%;
+}
+
+.publms-timeline {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		position: relative;
+		display: grid;
+		gap: 0.125rem;
+		padding-block: 0.5rem;
+		padding-inline-start: 1.25rem;
+
+		&::before {
+			position: absolute;
+			inset-block-start: 0.9rem;
+			inset-inline-start: 0;
+			inline-size: 0.5rem;
+			block-size: 0.5rem;
+			background: var(--publms-accent);
+			border-radius: 50%;
+			content: "";
+		}
+	}
+
+	time {
+		color: var(--publms-muted);
+		font-size: 0.8125rem;
+	}
+}
+
+.publms-cert-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	gap: 1.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-cert-tile {
+	display: grid;
+	gap: 0.375rem;
+	padding: 1.5rem;
+	background: var(--publms-tint);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+
+	> .publms-icon {
+		inline-size: 2rem;
+		block-size: 2rem;
+		color: var(--publms-star);
+	}
+
+	h3,
+	p {
+		margin: 0;
+	}
+
+	h3 a {
+		color: inherit;
+		text-decoration: none;
+	}
+}
+
+.publms-cert-tile__code {
+	font-family: ui-monospace, SFMono-Regular, menlo, monospace;
+	font-size: 0.875rem;
+	letter-spacing: 0.05em;
+}
+
+.publms-table-wrap {
+	overflow-x: auto;
+}
+
+.publms-table {
+	inline-size: 100%;
+	border-collapse: collapse;
+
+	th,
+	td {
+		padding: 0.75rem 0.625rem;
+		text-align: start;
+		vertical-align: middle;
+		border-block-end: 1px solid var(--publms-line);
+	}
+
+	thead th {
+		color: var(--publms-muted);
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+
+	tbody th {
+		font-weight: 600;
+	}
+
+	a {
+		color: inherit;
+	}
+}
+
+.publms-table__course {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+
+	img {
+		border-radius: 0.5rem;
+		object-fit: cover;
+	}
+}
+
+// Logged-out dashboard.
+.publms-gate {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: clamp(1.5rem, 4vw, 4rem);
+	align-items: center;
+	padding: clamp(1.5rem, 4vw, 3.5rem);
+	background: var(--publms-tint);
+	border-radius: var(--publms-radius);
+
+	h2 {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+		line-height: 1.15;
+	}
+
+	p {
+		color: var(--publms-muted);
+	}
+}
+
+.publms-gate__form {
+	padding: clamp(1.25rem, 2.5vw, 2rem);
+	background: var(--publms-surface);
+	border-radius: var(--publms-radius);
+
+	form p {
+		display: grid;
+		gap: 0.375rem;
+	}
+
+	input[type="text"],
+	input[type="password"] {
+		inline-size: 100%;
+		min-block-size: 2.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--publms-line);
+		border-radius: 0.5rem;
+	}
+}
+
+.publms-login__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	font-size: 0.875rem;
+}
+
+// Certificates.
+.publms-verify {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: end;
+	max-inline-size: 44rem;
+	margin-block-end: 1.5rem;
+
+	.publms-field {
+		flex: 1 1 16rem;
+	}
+}
+
+.publms-certificate {
+	max-inline-size: 60rem;
+	padding: clamp(1.5rem, 6vw, 4.5rem);
+	text-align: center;
+	background: var(--publms-surface);
+	border: 1px solid var(--publms-line);
+	outline: 6px double var(--publms-line);
+	outline-offset: -16px;
+}
+
+.publms-certificate__site {
+	margin: 0;
+	color: var(--publms-muted);
+	letter-spacing: 0.04em;
+}
+
+.publms-certificate__heading {
+	margin: 0.5rem 0 1.5rem;
+	font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+}
+
+.publms-certificate__lead {
+	margin: 0;
+	color: var(--publms-muted);
+}
+
+.publms-certificate__name,
+.publms-certificate__course {
+	margin: 0.25rem 0 1rem;
+	font-size: clamp(1.375rem, 1.1rem + 1.4vw, 2.25rem);
+	font-weight: 700;
+}
+
+.publms-certificate__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 3rem;
+	justify-content: center;
+	margin: 2rem 0 0;
+
+	dt {
+		color: var(--publms-muted);
+		font-size: 0.8125rem;
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+	}
+}
+
+.publms-editor-placeholder {
+	padding: 1rem;
+	border: 1px dashed var(--publms-line, #ccc);
+
+	p {
+		margin: 0.25rem 0 0;
+		font-size: 0.875rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.publms-card,
+	.publms-curriculum__section-title::before {
+		transition: none;
+	}
+
+	.publms-card:hover {
+		translate: none;
+	}
+}
+
+@media print {
+
+	body:has(.publms-certificate),
+	body:has(.publms-cert-print) {
+		visibility: hidden;
+	}
+
+	.publms-certificate,
+	.publms-cert-print {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		inline-size: 100%;
+		visibility: visible;
+
+		* {
+			visibility: visible;
+		}
+	}
+
+	// The design fills the sheet set by its @page rule.
+	.publms-cert-print .publms-cert {
+		box-shadow: none;
+		print-color-adjust: exact;
+	}
+}
+
+// Public profiles.
+.publms-profile-hero {
+	display: flex;
+	flex-wrap: wrap;
+	gap: clamp(1.25rem, 3vw, 2.5rem);
+	align-items: center;
+	margin-inline: calc(-1 * var(--publms-gutter));
+	margin-block-end: clamp(2rem, 4vw, 3.5rem);
+	padding: clamp(2rem, 5vw, 4rem) var(--publms-gutter);
+	background: var(--publms-tint);
+	border-block-end: 1px solid var(--publms-line);
+}
+
+.publms-profile-hero__avatar {
+	inline-size: clamp(96px, 12vw, 144px);
+	block-size: auto;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	box-shadow: 0 0 0 6px var(--publms-surface);
+}
+
+.publms-profile-hero__text {
+	flex: 1 1 24rem;
+}
+
+.publms-profile-hero__role {
+	margin: 0 0 0.25rem;
+	color: var(--publms-accent);
+	font-weight: 600;
+}
+
+.publms-profile-hero__name {
+	margin: 0;
+	font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+	line-height: 1.1;
+}
+
+.publms-profile-hero__bio {
+	max-inline-size: 70ch;
+	margin-block-start: 0.75rem;
+	color: var(--publms-muted);
+	font-size: 1.0625rem;
+}
+
+.publms-profile-section {
+	margin-block-end: clamp(2rem, 4vw, 3.5rem);
+}
+
+// Forms stacked in a column.
+.publms-stack {
+	display: grid;
+	gap: 1rem;
+
+	p {
+		margin: 0;
+	}
+}
+
+// Grading and Q&A cards in the instructor area.
+.publms-grade__answer {
+	max-inline-size: 80ch;
+	margin-block-end: 1rem;
+	padding: 1rem;
+	background: var(--publms-tint);
+	border-radius: 0.5rem;
+}
+
+.publms-grade__form {
+	display: grid;
+	grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr) auto;
+	gap: 1rem;
+	align-items: start;
+
+	> .publms-button {
+		align-self: end;
+	}
+	margin-block-start: 1rem;
+
+	@media (max-width: 760px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.publms-qa.is-resolved {
+	opacity: 0.8;
+}
+
+.publms-qa__answer {
+	margin-block: 0.75rem;
+	padding-inline-start: 1rem;
+	border-inline-start: 2px solid var(--publms-line);
+
+	&.is-staff {
+		border-inline-start-color: var(--publms-accent);
+	}
+
+	p {
+		margin: 0.25rem 0 0;
+	}
+}
+
+.publms-qa__reply {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.75rem;
+	align-items: end;
+	margin-block: 1rem 0.5rem;
+}
+
+// Checkout (templates/blocks/checkout.php): the cart, details and payment
+// method on the left, the summary beside them and in view while scrolling.
+// One page from cart to payment; it stacks on narrow screens.
+.publms-checkout {
+	--publms-summary: clamp(18rem, 28vw, 26rem);
+}
+
+.publms-checkout__layout {
+	display: grid;
+	gap: clamp(1.5rem, 3vw, 3rem);
+	align-items: start;
+
+	@media (min-width: 960px) {
+		grid-template-columns: minmax(0, 1fr) var(--publms-summary);
+	}
+}
+
+.publms-checkout__main {
+	display: grid;
+	gap: clamp(1.5rem, 2.5vw, 2.25rem);
+}
+
+.publms-checkout__section {
+	padding-block-end: clamp(1.5rem, 2.5vw, 2.25rem);
+	border-block-end: 1px solid var(--publms-line);
+
+	&:last-child {
+		padding-block-end: 0;
+		border-block-end: 0;
+	}
+}
+
+.publms-checkout__heading {
+	margin-block: 0 1rem;
+	font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+	line-height: 1.3;
+}
+
+.publms-checkout__who {
+	margin: 0;
+	padding: 0.875rem 1rem;
+	background: var(--publms-tint);
+	border-radius: var(--publms-radius);
+}
+
+.publms-checkout__fields {
+	display: grid;
+	gap: 0 1rem;
+
+	@media (min-width: 640px) {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.publms-checkout__country {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	align-items: center;
+	margin-block-start: 1rem;
+
+	label {
+		font-weight: 600;
+	}
+
+	select {
+		inline-size: auto;
+		min-inline-size: 14rem;
+	}
+}
+
+.publms-js .publms-checkout__country [data-publms-apply] {
+	display: none;
+}
+
+// Bots fill in fields people cannot see.
+.publms-hp {
+	position: absolute;
+	inset-inline-start: -9999px;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+}
+
+.publms-cart {
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-cart__line {
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+	gap: 0.25rem 1rem;
+	align-items: center;
+	padding-block: 1rem;
+	border-block-start: 1px solid var(--publms-line);
+
+	&:first-child {
+		padding-block-start: 0;
+		border-block-start: 0;
+	}
+}
+
+.publms-cart__media {
+	grid-row: span 2;
+	aspect-ratio: 1;
+	overflow: hidden;
+	background: var(--publms-tint);
+	border-radius: calc(var(--publms-radius) * 0.75);
+
+	img {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+}
+
+.publms-cart__placeholder {
+	display: grid;
+	place-items: center;
+	block-size: 100%;
+	color: var(--publms-accent);
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+.publms-cart__text {
+	display: grid;
+	gap: 0.125rem;
+	min-inline-size: 0;
+}
+
+.publms-cart__name {
+	color: inherit;
+	font-weight: 600;
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		text-decoration: underline;
+	}
+}
+
+.publms-cart__price {
+	display: grid;
+	justify-items: end;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+
+	del {
+		color: var(--publms-muted);
+		font-size: 0.875rem;
+		font-weight: 400;
+	}
+}
+
+.publms-cart__remove {
+	grid-column: 2 / -1;
+	margin: 0;
+}
+
+fieldset.publms-choices {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.publms-pay-choice {
+	align-items: flex-start;
+
+	> span {
+		display: grid;
+		gap: 0.25rem;
+	}
+
+	strong {
+		display: inline-flex;
+		gap: 0.5rem;
+		align-items: center;
+	}
+
+	input {
+		margin-block-start: 0.2rem;
+	}
+}
+
+.publms-pay-choice__note {
+	font-size: 0.875rem;
+}
+
+.publms-checkout__summary {
+	display: grid;
+	gap: 1.25rem;
+	padding: clamp(1.25rem, 2vw, 1.75rem);
+	background: var(--publms-surface);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+	box-shadow: 0 18px 40px -28px rgb(0 0 0 / 40%);
+
+	@media (min-width: 960px) {
+		position: sticky;
+		inset-block-start: clamp(1rem, 4vh, 2.5rem);
+	}
+
+	.publms-checkout__heading {
+		margin: 0;
+	}
+}
+
+.publms-totals {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+
+	> div {
+		display: flex;
+		gap: 1rem;
+		align-items: baseline;
+		justify-content: space-between;
+	}
+
+	dt {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.5rem;
+		align-items: baseline;
+		color: var(--publms-muted);
+
+		form {
+			margin: 0;
+		}
+	}
+
+	dd {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.publms-totals__discount dd {
+	color: var(--publms-ok);
+}
+
+.publms-totals__total {
+	margin-block-start: 0.375rem;
+	padding-block-start: 0.875rem;
+	border-block-start: 1px solid var(--publms-line);
+
+	dt {
+		color: inherit;
+		font-weight: 600;
+	}
+
+	dd {
+		font-size: clamp(1.5rem, 2.2vw, 2rem);
+		font-weight: 700;
+		line-height: 1;
+	}
+}
+
+.publms-link-button {
+	padding: 0;
+	color: var(--publms-accent);
+	font: inherit;
+	font-size: 0.875rem;
+	text-decoration: underline;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+.publms-coupon {
+
+	summary {
+		color: var(--publms-accent);
+		cursor: pointer;
+	}
+}
+
+.publms-coupon__form {
+	display: flex;
+	gap: 0.5rem;
+	margin-block-start: 0.75rem;
+
+	.publms-input {
+		flex: 1;
+		min-inline-size: 0;
+		text-transform: uppercase;
+	}
+}
+
+.publms-checkout__place {
+	min-block-size: 3.25rem;
+	font-size: 1.0625rem;
+
+	&[aria-busy="true"] {
+		cursor: progress;
+		opacity: 0.7;
+	}
+}
+
+.publms-checkout__fine {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+// Pro: what a subscription charges after today.
+.publms-checkout__recurring {
+	margin: 0 0 1rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+// Pro: subscriptions in My Learning.
+.publms-subscriptions {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+	gap: clamp(1rem, 2vw, 1.5rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-subscription {
+	margin: 0;
+
+	p {
+		margin: 0.25rem 0 0;
+	}
+}
+
+.publms-subscription__head {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.publms-subscription__title {
+	margin: 0;
+	font-size: 1.0625rem;
+}
+
+.publms-subscription__price {
+	font-weight: 600;
+}
+
+.publms-subscription__cancel {
+	margin-block-start: 1rem;
+
+	summary {
+		cursor: pointer;
+		color: var(--publms-muted);
+	}
+
+	form {
+		display: grid;
+		gap: 0.75rem;
+		justify-items: start;
+		margin-block-start: 0.75rem;
+	}
+}
+
+// Receipt: a single column wide enough to read at a glance.
+.publms-receipt {
+	display: grid;
+	gap: clamp(1.5rem, 3vw, 3rem);
+	align-items: start;
+
+	@media (min-width: 960px) {
+		grid-template-columns: minmax(0, 1fr) var(--publms-summary);
+	}
+}
+
+.publms-receipt__main {
+	display: grid;
+	gap: 1.5rem;
+	align-content: start;
+}
+
+.publms-receipt__head {
+	display: grid;
+	gap: 0.5rem;
+
+	p {
+		margin: 0;
+	}
+}
+
+.publms-receipt__number {
+	display: flex;
+	gap: 0.5rem;
+	color: var(--publms-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-receipt__title {
+	margin: 0;
+	font-size: clamp(1.5rem, 3vw, 2.25rem);
+	line-height: 1.15;
+}
+
+.publms-receipt__instructions {
+	padding: 1rem 1.25rem;
+	background: var(--publms-tint);
+	border-inline-start: 4px solid var(--publms-accent);
+	border-radius: var(--publms-radius);
+
+	h3 {
+		margin-block: 0 0.5rem;
+		font-size: 1rem;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+}
+
+.publms-receipt__items {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1rem;
+		align-items: center;
+		padding-block: 0.875rem;
+		border-block-end: 1px solid var(--publms-line);
+
+		&:first-child {
+			padding-block-start: 0;
+		}
+	}
+}
+
+.publms-receipt__summary > p {
+	margin: 0;
+	font-size: 0.875rem;
+}
+
+.publms-receipt__name {
+	flex: 1;
+	min-inline-size: 8rem;
+	font-weight: 600;
+}
+
+.publms-receipt__amount {
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-receipt__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+// Student area extras (plan L9): announcements, saved items, notifications.
+.publms-app__title-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+
+	.publms-app__title {
+		margin-block-end: 0;
+	}
+
+	form {
+		margin: 0;
+	}
+}
+
+.publms-news {
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li + li {
+		border-block-start: 1px solid var(--publms-line);
+	}
+
+	summary {
+		display: grid;
+		gap: 0.125rem;
+		padding-block: 0.75rem;
+		cursor: pointer;
+		list-style: none;
+
+		&::-webkit-details-marker {
+			display: none;
+		}
+	}
+}
+
+.publms-news__title {
+	font-weight: 600;
+}
+
+.publms-news__body {
+	padding-block-end: 0.75rem;
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+}
+
+.publms-saved {
+	display: grid;
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-saved__item {
+	display: grid;
+	gap: 0.5rem;
+	padding: 1rem 1.25rem;
+	background: var(--publms-surface);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+}
+
+.publms-saved__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	align-items: center;
+
+	a {
+		font-weight: 600;
+	}
+
+	.publms-icon {
+		color: var(--publms-accent);
+	}
+}
+
+.publms-saved__note {
+	padding-inline-start: 0.875rem;
+	border-inline-start: 3px solid var(--publms-line);
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+}
+
+.publms-inbox {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+
+	form {
+		margin: 0;
+	}
+}
+
+.publms-inbox__item + .publms-inbox__item {
+	border-block-start: 1px solid var(--publms-line);
+}
+
+.publms-inbox__open {
+	display: grid;
+	gap: 0.25rem;
+	inline-size: 100%;
+	padding: 0.875rem 1.25rem;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	background: none;
+	border: 0;
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		background: var(--publms-tint);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--publms-accent);
+		outline-offset: -2px;
+	}
+}
+
+.publms-inbox__title {
+	font-weight: 500;
+}
+
+.is-unread .publms-inbox__title {
+	font-weight: 700;
+
+	&::before {
+		display: inline-block;
+		inline-size: 0.5rem;
+		block-size: 0.5rem;
+		margin-inline-end: 0.5rem;
+		vertical-align: middle;
+		background: var(--publms-accent);
+		border-radius: 50%;
+		content: "";
+	}
+}
+
+.publms-inbox__body {
+	color: var(--publms-muted);
+	font-size: 0.9375rem;
+}
+
+.publms-badge--soon {
+	color: var(--publms-ink);
+	background: color-mix(in srgb, var(--publms-star) 30%, var(--publms-surface));
+}
+
+// Course FAQ (plan B14).
+.publms-faq__list {
+	border-block-start: 1px solid var(--publms-line);
+}
+
+.publms-faq__item {
+	border-block-end: 1px solid var(--publms-line);
+}
+
+.publms-faq__question {
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	padding-block: 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	&::after {
+		flex: none;
+		color: var(--publms-muted);
+		font-weight: 400;
+		content: "+";
+	}
+
+	[open] > &::after {
+		content: "−";
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--publms-accent);
+		outline-offset: 2px;
+	}
+}
+
+.publms-faq__answer {
+	max-inline-size: 70ch;
+	padding-block-end: 1rem;
+	color: var(--publms-muted);
+
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+}
+
+fieldset.publms-stack {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	legend {
+		margin-block-end: 0.5rem;
+	}
+}
+
+// Pro: a bundle's page.
+.publms-bundle {
+	display: grid;
+	gap: 1.5rem;
+	margin-block: 2rem;
+}
+
+.publms-bundle__buy {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	align-items: center;
+	padding: clamp(1rem, 2vw, 1.5rem);
+	border: 1px solid var(--publms-line);
+	border-radius: var(--publms-radius);
+
+	p {
+		margin: 0;
+	}
+}
+
+.publms-bundle__price {
+	font-size: 1.75rem;
+	font-weight: 700;
+
+	del {
+		margin-inline-start: 0.5rem;
+		font-size: 1rem;
+		font-weight: 400;
+		color: var(--publms-muted);
+	}
+}
+
+.publms-bundle__save {
+	flex: 1 1 16rem;
+	color: var(--publms-muted);
+}
+
+.publms-bundle__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.publms-bundle__heading {
+	margin: 0;
+	font-size: 1.25rem;
+}
+
+.publms-bundle__courses {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-bundle__course {
+	display: grid;
+	gap: 0.375rem;
+	align-content: start;
+}
+
+.publms-bundle__media {
+	display: block;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: var(--publms-radius);
+	background: var(--publms-tint);
+
+	img {
+		display: block;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+	}
+
+	.publms-card__placeholder {
+		display: grid;
+		place-items: center;
+		block-size: 100%;
+		font-size: 2rem;
+		font-weight: 700;
+	}
+}
+
+.publms-bundle__name {
+	font-weight: 600;
+}
+
+// Pro: "This is a gift" at checkout.
+.publms-gift {
+	margin-block-start: 1rem;
+
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	&[open] summary {
+		margin-block-end: 0.75rem;
+	}
+}
+
+// Pro: the store's own questions at checkout.
+.publms-questions {
+	display: grid;
+	gap: 1rem;
+	margin-block-start: 1rem;
+}
+
+.publms-question__required {
+	color: var(--publms-muted);
+	font-size: 0.875em;
+	font-weight: 400;
+}
+
+// A field shown only when another has a given answer (the script hides it).
+[data-publms-when][hidden],
+[data-publms-when-hint][hidden] {
+	display: none;
+}
+
+// Pro: "Buying for a team?" on the enroll card.
+.publms-enroll-card__team {
+	padding-block-start: 1rem;
+	border-block-start: 1px solid var(--publms-line);
+
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	form {
+		display: grid;
+		gap: 0.75rem;
+		margin-block-start: 0.75rem;
+	}
+
+	.publms-field,
+	.publms-muted {
+		margin: 0;
+	}
+
+	input[type="number"] {
+		max-inline-size: 8rem;
+	}
+}
+
+// Pro: a group the student leads, in My Learning → Groups.
+.publms-group {
+	margin-block-end: 1.5rem;
+}
+
+.publms-group__add {
+	display: grid;
+	gap: 0.5rem;
+	justify-items: start;
+	margin-block-start: 1rem;
+
+	label {
+		font-weight: 600;
+	}
+
+	textarea {
+		inline-size: 100%;
+	}
+}
+
+// Pro: the instructor's Earnings section.
+.publms-earnings__forms {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 1.25rem;
+	align-items: start;
+
+	.publms-panel {
+		margin: 0;
+	}
+}
+
+.publms-earnings__form {
+	display: grid;
+	gap: 0.875rem;
+	justify-items: start;
+
+	.publms-field,
+	.publms-choices,
+	textarea {
+		inline-size: 100%;
+		margin: 0;
+	}
+
+	.publms-field .publms-muted {
+		display: block;
+		margin-block-start: 0.25rem;
+		font-size: 0.875rem;
+	}
+
+	legend {
+		margin-block-end: 0.5rem;
+		font-weight: 600;
+	}
+}
+
+.publms-table__number {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+// Pro: My Learning → Grades, printable as a transcript.
+.publms-transcript__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+
+	.publms-app__title {
+		margin-block-end: 0;
+	}
+}
+
+.publms-transcript__print-only {
+	display: none;
+}
+
+.publms-transcript__table {
+
+	td .publms-muted {
+		display: block;
+		font-size: 0.8125rem;
+	}
+}
+
+.publms-transcript__items {
+	margin-block-start: 0.375rem;
+	font-weight: 400;
+
+	summary {
+		color: var(--publms-muted);
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	ul {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		gap: 1rem;
+		justify-content: space-between;
+		font-size: 0.875rem;
+	}
+}
+
+@media print {
+
+	body:has(.publms-transcript) {
+		visibility: hidden;
+	}
+
+	.publms-transcript {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+		inline-size: 100%;
+		visibility: visible;
+
+		* {
+			visibility: visible;
+		}
+
+		[data-publms-print] {
+			display: none;
+		}
+	}
+
+	.publms-transcript__print-only {
+		display: block;
+	}
+}
+
+// Pro: the currency switcher.
+.publms-currency {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.625rem;
+	align-items: baseline;
+	margin: 0;
+	font-size: 0.875rem;
+
+	> span {
+		color: var(--publms-muted);
+	}
+}
+
+// Pro: business details at checkout, and document links in order lists.
+.publms-business {
+	margin-block-start: 1rem;
+
+	summary {
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	&[open] summary {
+		margin-block-end: 0.75rem;
+	}
+
+	.publms-field {
+		margin-block: 0 0.75rem;
+	}
+
+	.publms-input {
+		inline-size: 100%;
+	}
+}
+
+.publms-table__link {
+	display: block;
+	margin-block-start: 0.25rem;
+	font-size: 0.8125rem;
+}
+
+
+// Widths come in as `--publms-fill`: custom properties pass the CSS
+// filter of wp_kses, and logical properties such as inline-size do not.
+[style*="--publms-fill"] {
+	inline-size: var(--publms-fill);
+}
+
+// A student's schedule on My Learning (adoption plan R12).
+.publms-schedule__day {
+	margin: 1.5rem 0 0.5rem;
+	font-size: 1rem;
+}
+
+.publms-schedule__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.publms-schedule__item {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	align-items: baseline;
+	padding-block: 0.625rem;
+	border-block-end: 1px solid var(--publms-line);
+}
+
+.publms-schedule__time {
+	min-inline-size: 4.5rem;
+	color: var(--publms-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.publms-schedule__feed {
+	margin-block-start: 2rem;
+
+	.publms-input {
+		inline-size: 100%;
+	}
+
+	.publms-button--link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--publms-muted);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+}

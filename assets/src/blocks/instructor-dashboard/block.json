@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpinterface-lms/instructor-dashboard",
+	"version": "0.3.0",
+	"title": "Instructor dashboard",
+	"category": "wpinterface-lms",
+	"icon": "businessperson",
+	"description": "An instructor's courses with their students and the work waiting for a grade.",
+	"keywords": [
+		"teacher",
+		"grading"
+	],
+	"textdomain": "wpinterface-lms",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"render": "file:./render.php"
+}

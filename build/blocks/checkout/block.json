@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpinterface-lms/checkout",
+  "version": "0.5.0",
+  "title": "Course checkout",
+  "category": "wpinterface-lms",
+  "icon": "cart",
+  "description": "The cart, checkout and order receipt for paid courses, on one page.",
+  "keywords": [
+    "cart",
+    "buy",
+    "payment"
+  ],
+  "textdomain": "wpinterface-lms",
+  "attributes": {},
+  "supports": {
+    "html": false,
+    "multiple": false,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "render": "file:./render.php"
+}

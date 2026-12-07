@@ -1,0 +1,59 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpinterface-lms/course-grid",
+	"version": "0.3.0",
+	"title": "Course grid",
+	"category": "wpinterface-lms",
+	"icon": "grid-view",
+	"description": "Courses as cards, from a query or the archive's filters.",
+	"keywords": [
+		"courses",
+		"catalog"
+	],
+	"textdomain": "wpinterface-lms",
+	"attributes": {
+		"perPage": {
+			"type": "integer",
+			"default": 0
+		},
+		"orderby": {
+			"type": "string",
+			"default": "date",
+			"enum": [
+				"date",
+				"title",
+				"popular",
+				"rating"
+			]
+		},
+		"category": {
+			"type": "string",
+			"default": ""
+		},
+		"level": {
+			"type": "string",
+			"default": ""
+		},
+		"inheritQuery": {
+			"type": "boolean",
+			"default": false
+		},
+		"toolbar": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"render": "file:./render.php"
+}

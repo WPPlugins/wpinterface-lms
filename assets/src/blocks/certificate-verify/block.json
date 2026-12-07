@@ -1,0 +1,28 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpinterface-lms/certificate-verify",
+	"version": "0.3.0",
+	"title": "Certificate verification",
+	"category": "wpinterface-lms",
+	"icon": "awards",
+	"description": "Checks a certificate code and shows the certificate when it is real.",
+	"keywords": [
+		"certificate",
+		"verify"
+	],
+	"textdomain": "wpinterface-lms",
+	"attributes": {},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"render": "file:./render.php"
+}
